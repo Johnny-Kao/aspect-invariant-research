@@ -1,7 +1,7 @@
 diff --git a/source/material_model/reaction_model/tian2019_solubility.cc b/source/material_model/reaction_model/tian2019_solubility.cc
 --- a/source/material_model/reaction_model/tian2019_solubility.cc
 +++ b/source/material_model/reaction_model/tian2019_solubility.cc
-@@ -58,8 +58,10 @@
+@@ -58,6 +58,8 @@
          // The fluid volume fraction in equilibrium with the solid (stored in the melt_fractions vector)
          // is equal to the sum of the porosity (as a mass fraction) and the change in bound fluid content
          // (current bound fluid - updated average bound fluid).

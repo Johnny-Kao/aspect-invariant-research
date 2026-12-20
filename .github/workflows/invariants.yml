@@ -7,6 +7,7 @@ on:
       - research/as07.patch
       - research/check_as07_fix.py
       - research/check_as08_tian.py
+      - research/run_as08_native_matrix.py
       - research/as08-tian.patch
       - .github/workflows/invariants.yml
 permissions:
@@ -115,6 +116,8 @@ jobs:
       - name: Rerun Tian regressions against generated candidate references
         working-directory: aspect
         run: ctest --test-dir build -R 'tian' --output-on-failure
+      - name: Run ASPECT Tian boundary and mass-conservation matrix
+        run: python3 research/run_as08_native_matrix.py
       - name: Archive candidate references and Tian test logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -125,4 +128,5 @@ jobs:
             aspect/build/tests/output-*/statistics
             aspect/build/tests/output-*/screen-output
             aspect/as08-reference.diff
+            aspect/build/as08-matrix/**
           if-no-files-found: warn

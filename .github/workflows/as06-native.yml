@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Johnny-Kao/aspect
-          ref: 7991b536688c5d52066d3eef08ece32e6da1967b
+          ref: 79456d3e165783e353d8260e57753687a15d2114
           persist-credentials: false
       - name: Verify changed C++ files with upstream formatter
         run: |
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Johnny-Kao/aspect
-          ref: 7991b536688c5d52066d3eef08ece32e6da1967b
+          ref: 79456d3e165783e353d8260e57753687a15d2114
           persist-credentials: false
       - name: Compile ASPECT in upstream Debug configuration
         run: |

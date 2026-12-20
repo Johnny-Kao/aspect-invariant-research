@@ -1,4 +1,4 @@
-name: AS-04 to AS-07 invariant checks
+name: AS-04 to AS-08 invariant checks
 on:
   workflow_dispatch:
   push:
@@ -6,6 +6,7 @@ on:
       - research/check_as04_as07.py
       - research/as07.patch
       - research/check_as07_fix.py
+      - research/check_as08_tian.py
       - .github/workflows/invariants.yml
 permissions:
   contents: read
@@ -23,3 +24,9 @@ jobs:
       - name: Verify candidate AS-07 correction
         if: matrix.candidate == 'AS-07'
         run: python3 research/check_as07_fix.py
+  tian:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile pinned Tian arithmetic and verify mass-basis cases
+        run: python3 research/check_as08_tian.py

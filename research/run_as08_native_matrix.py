@@ -11,7 +11,6 @@ import csv
 import math
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 
@@ -83,7 +82,7 @@ try:
 # Generated AS-08 matrix case: {name}
 set End time = 10
 set Maximum time step = 10
-set Surface pressure = {pressure:.17g}e9
+set Surface pressure = {pressure * 1e9:.17g}
 
 subsection Initial composition model
   subsection Function

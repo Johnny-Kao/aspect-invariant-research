@@ -65,23 +65,23 @@ jobs:
         continue-on-error: true
         run: |
           ctest --test-dir build -R '^(reactive_fluid_transport_|darcy_|melt_10percent_viscoelastic_bending_beam_particles_zero_solubility|tian_water_mass_conservation)' --output-on-failure
-      - name: Verify physical invariant independently from native simulation output
+      - name: Verify Tian total water mass independently from native output
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import math
-          p=Path("build/tests/output-reactive_fluid_transport_melt_fraction_zero_solubility/statistics")
+          p=Path("build/tests/output-tian_water_mass_conservation/statistics")
           rows=[list(map(float,line.split())) for line in p.read_text().splitlines() if line.strip() and not line.startswith("#")]
           assert len(rows)>=2
-          expected=(0.99*3000*0.01+0.01*2000)/2990
+          expected=0.11
+          rho_solid,rho_fluid=3000.0,1000.0
           for r in rows:
-              phi,bound=r[17],r[20]
-              water=((1-phi)*3000*bound+phi*2000)/((1-phi)*3000+phi*2000)
-              print(f"step={r[0]:g}, porosity={phi:.12g}, bound={bound:.12g}, total water={water:.12g}, equilibrium={r[14]:.12g}")
-              assert math.isclose(water,expected,rel_tol=2e-8,abs_tol=1e-10)
-              assert math.isclose(r[14],expected,rel_tol=2e-8,abs_tol=1e-10)
-          assert abs(rows[-1][20])<1e-9
-          assert math.isclose(rows[-1][17],3000*expected/(2000+1000*expected),rel_tol=2e-8)
+              porosity,bound=r[19],r[22]
+              bulk_density=(1-porosity)*rho_solid+porosity*rho_fluid
+              mass_frac_porosity=porosity*rho_fluid/bulk_density
+              total_water=bound*(1-mass_frac_porosity)+mass_frac_porosity
+              print(f"step={r[0]:g}, porosity={porosity:.12g}, bound={bound:.12g}, total water={total_water:.12g}")
+              assert math.isclose(total_water,expected,rel_tol=2e-8,abs_tol=1e-10)
           PY
       - name: Generate native reference changes using ASPECT test harness
         run: |

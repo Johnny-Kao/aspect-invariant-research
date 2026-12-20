@@ -77,7 +77,10 @@ void check_case(const char *name, double bound, double free,
             << ", baseline_equilibrium_residual=" << old_residual
             << ", corrected_equilibrium_residual=" << new_residual << '\n';
 
-  assert(std::abs(new_residual) < 1e-12);
+  if (water >= equilibrium_bound)
+    assert(std::abs(new_residual) < 1e-12);
+  else
+    assert(close(new_target, 0.0));
   if (bound == equilibrium_bound)
     assert(close(new_target, free));
 }

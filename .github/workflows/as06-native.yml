@@ -1,5 +1,7 @@
 name: AS-06 native regression
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Johnny-Kao/aspect
-          ref: 329cfde4197e14128e4f6fa29500f57fcbc99391
+          ref: 7991b536688c5d52066d3eef08ece32e6da1967b
           persist-credentials: false
       - name: Verify changed C++ files with upstream formatter
         run: |
@@ -25,7 +27,7 @@ jobs:
           tar -xf /tmp/astyle.tar.gz -C /tmp
           make -C /tmp/astyle/build/gcc -j2
           /tmp/astyle/build/gcc/bin/astyle --version
-          /tmp/astyle/build/gcc/bin/astyle --options=contrib/utilities/astyle.rc --suffix=none source/material_model/reactive_fluid_transport.cc include/aspect/material_model/reactive_fluid_transport.h
+          /tmp/astyle/build/gcc/bin/astyle --options=contrib/utilities/astyle.rc --suffix=none source/material_model/reaction_model/tian2019_solubility.cc
           git diff --exit-code
   native:
     runs-on: ubuntu-22.04
@@ -37,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Johnny-Kao/aspect
-          ref: 329cfde4197e14128e4f6fa29500f57fcbc99391
+          ref: 7991b536688c5d52066d3eef08ece32e6da1967b
           persist-credentials: false
       - name: Compile ASPECT in upstream Debug configuration
         run: |
@@ -97,5 +99,7 @@ jobs:
             as06-reference.diff
             build/tests/output-reactive_fluid_transport_melt_fraction_zero_solubility/statistics
             build/tests/output-reactive_fluid_transport_melt_fraction_zero_solubility/screen-output
+            build/tests/output-tian_water_mass_conservation/statistics
+            build/tests/output-tian_water_mass_conservation/screen-output
             build/Testing/Temporary/LastTest.log
           if-no-files-found: warn

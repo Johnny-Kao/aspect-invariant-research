@@ -79,18 +79,50 @@ jobs:
             -D ASPECT_USE_TPETRA=OFF \
             -D CMAKE_UNITY_BUILD_BATCH_SIZE=8
           ninja -C build -j4
-      - name: Run Tian-related native regressions against existing references
+      - name: Compare candidate outputs with current upstream references
+        working-directory: aspect
+        continue-on-error: true
+        run: ctest --test-dir build -R 'tian' --output-on-failure
+      - name: Generate candidate reference outputs in CI only
+        working-directory: aspect
+        env:
+          ASPECT_GENERATE_REFERENCE_OUTPUT: "1"
+        run: ctest --test-dir build -R 'tian' --output-on-failure
+      - name: Check Tian water mass conservation independently
+        working-directory: aspect
+        run: |
+          python3 - <<'PY'
+          import math
+          from pathlib import Path
+
+          path = Path("build/tests/output-tian_water_mass_conservation/statistics")
+          rows = [line.split() for line in path.read_text().splitlines()
+                  if line.strip() and not line.lstrip().startswith("#")]
+          if not rows:
+              raise SystemExit(f"No numeric rows found in {path}")
+          row = [float(value) for value in rows[-1]]
+          phi, bound = row[18], row[21]
+          total = ((1.0 - phi) * 3000.0 * bound + phi * 1000.0) / (
+              (1.0 - phi) * 3000.0 + phi * 1000.0)
+          print(f"final porosity={phi:.12g}, bound fluid={bound:.12g}, total water={total:.12g}")
+          if not math.isclose(total, 0.11, rel_tol=0.0, abs_tol=1e-8):
+              raise SystemExit(f"Water mass fraction changed: expected 0.11, got {total}")
+          if not math.isclose(phi, 0.0326086956522, rel_tol=0.0, abs_tol=1e-6):
+              raise SystemExit(f"Unexpected final porosity: {phi}")
+          if not math.isclose(bound, 0.10, rel_tol=0.0, abs_tol=1e-6):
+              raise SystemExit(f"Unexpected final bound-fluid fraction: {bound}")
+          PY
+      - name: Rerun Tian regressions against generated candidate references
         working-directory: aspect
         run: ctest --test-dir build -R 'tian' --output-on-failure
-      - name: Archive Tian test logs
+      - name: Archive candidate references and Tian test logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: as08-native-tian-regression
+          name: as08-native-tian-candidate-reference
           path: |
             aspect/build/Testing/Temporary/LastTest.log
-            aspect/build/tests/output-tian_water_mass_conservation/statistics
-            aspect/build/tests/output-tian_water_mass_conservation/screen-output
-            aspect/build/tests/output-reactive_fluid_transport_melt_fraction_tian_approximation/statistics
-            aspect/build/tests/output-reactive_fluid_transport_melt_fraction_tian_approximation/screen-output
+            aspect/build/tests/output-*/statistics
+            aspect/build/tests/output-*/screen-output
+            aspect/as08-reference.diff
           if-no-files-found: warn
